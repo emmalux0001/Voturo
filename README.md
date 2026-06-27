@@ -1,245 +1,370 @@
-# E - Voting Created Using Django 
-This E - Voting System Was Developed With Django(Python Framework).
-Feel free to make changes based on your requirements.
+# 🗳️ VOTURO – Secure Electronic Voting System
 
+<p align="center">
+  <img src="static/images/logo.png" width="180" alt="VOTURO Logo">
+</p>
 
+<p align="center">
+<b>Secure • Transparent • Trusted</b>
+</p>
 
-If you like this project, then ADD a STAR ⭐️  to this project 👆
+<p align="center">
 
-This Voting web application built using Django can serve as the automated VOTURO for organizations and/or institutions. The system works like the common election manual system of voting whereas the system must be populated by the list of the positions, candidates, and voters. The E-VOTURO can help a certain organization or school to minimize the voting time duration because aside providing the voters an online platform to vote, the system will automatically count the votes for each candidate. The system has 2 sides of the user interface which are the administrator and voters side. The admin user is in charge to populate and manage the data of the system and the voter side which is where the voters will choose their candidate and submit their votes.
+A modern web-based Electronic Voting System built with **Django** for conducting secure, transparent and efficient elections in schools, organizations, associations and institutions.
 
+</p>
 
-[Front-end Template](http://adminlte.io "Admin LTE.io")
+---
 
+# 📖 Overview
 
-## Features:
+**VOTURO** is a secure Electronic Voting Platform designed to digitize the election process while ensuring transparency, integrity and accountability.
 
-- [x] Vote preview
-- [x] Multiple votes
-- [x] Result tally via Horizontal Bar Chart
-- [x] Print voting results in PDF
-- [x] Changeable order of positions to show in the ballot
-- [x] CRUD voters
-- [x] CRUD candidates
-- [x] CRUD positions
-- [x] Plugins
-- [x] AdminLTE Template
+Instead of conducting manual elections, VOTURO enables voters to securely cast their votes online while allowing administrators to manage elections, candidates, voters and election results from a centralized dashboard.
 
-### A. Admin Users Can
-1. See Overall Summary Charts of Votes
-2. Reset Votes
-4. Manage Voters (CRUD)
-5. Manage Candidates (CRUD)
-6. Manage Positions (CRUD)
-7. Change Ballot Style (Ballot Position)
-8. Update/Change Ballot Title
+The system automatically counts votes, prevents duplicate voting, generates professional PDF reports and provides an intuitive user experience for both administrators and voters.
 
-### B. Voters Can
-1. Register
-2. Login
-3. Verify with OTP (This can be overwritten in `settings.py` file)
-4. Votes for their favourite candidates
-5. View candidates they voted for
+---
 
-## 📸 ScreenShots
-<figure>
-  <img
-  src="ss/DB.png"
-  alt="The beautiful MDN logo.">
-  <figcaption>Database Design</figcaption>
-</figure>
+# ✨ Key Features
 
+* ✅ Secure Authentication
+* ✅ OTP Verification (Optional)
+* ✅ One Person, One Vote Enforcement
+* ✅ Vote Preview Before Submission
+* ✅ Multiple Candidate Selection
+* ✅ Candidate Profiles
+* ✅ Live Vote Counting
+* ✅ Election Result Dashboard
+* ✅ Professional PDF Election Reports
+* ✅ Position Re-ordering
+* ✅ Responsive Interface
+* ✅ Role-Based Access Control
 
-| Admin| Voter|
-|------|-------|
-|<img src="ss/admin/1.png" width="400">|<img src="ss/voter/1.png" width="400">|
-|<img src="ss/admin/2.png" width="400">|<img src="ss/voter/2.png" width="400">|
-|<img src="ss/admin/3.png" width="400">|<img src="ss/voter/3.png" width="400">|
-|<img src="ss/admin/4.png" width="400">|<img src="ss/voter/4.png" width="400">|
-|<img src="ss/admin/5.png" width="400">|<img src="ss/voter/5.png" width="400">|
-|<img src="ss/admin/6.png" width="400">|<img src="ss/voter/6.png" width="400">|
-|<img src="ss/admin/7.png" width="400">|<img src="ss/voter/7.png" width="400">|
-|<img src="ss/admin/8.png" width="400">|<img src="ss/voter/8.png" width="400">|
-|<img src="ss/admin/9.png" width="400">|<img src="ss/voter/9.png" width="400">|
-|<img src="ss/admin/10.png" width="400">|<img src="ss/voter/10.png" width="400">|
-|<img src="ss/admin/11.png" width="400">|<img src="ss/voter/11.png" width="400">|
-|<img src="ss/admin/12.png" width="400">|<img src="ss/voter/12.png" width="400">|
-|<img src="ss/admin/13.png" width="400">|<img src="ss/voter/13.png" width="400">|
-|<img src="ss/admin/14.png" width="400">|<img src="ss/voter/14.png" width="400">|
-|<img src="ss/admin/15.png" width="400">|------- ------ ------ ------|
-|<img src="ss/admin/16.png" width="400">|------- ------ ------ ------|
-|<img src="ss/admin/17.png" width="400">|------- ------ ------ ------|
-|<img src="ss/admin/18.png" width="400">|------- ------ ------ ------|
+---
 
+# 👨‍💼 Administrator Features
 
+Administrators can:
 
+* Create Election Positions
+* Register Candidates
+* Upload Candidate Photographs
+* Register Voters
+* Manage Voters (CRUD)
+* Manage Candidates (CRUD)
+* Manage Positions (CRUD)
+* Change Ballot Order
+* Change Election Title
+* View Election Statistics
+* View Election Results
+* Generate Professional PDF Reports
+* Reset Election Votes
 
-## Support Developer
-1. Add a Star 🌟  to this 👆 Repository
-2. Follow on Twitter/Github
+---
 
+# 🗳️ Voter Features
 
-## Passport/Images
-Images are from [Unsplash](https://unsplash.com) 
+Voters can:
 
+* Register
+* Login Securely
+* Verify via OTP (Optional)
+* View Candidate Profiles
+* Vote Once Only
+* Preview Ballot Before Submission
+* Submit Votes Securely
+* View Their Voting Record
 
+---
 
-### Pre-Requisites:
-1. Install Git Version Control
-[ https://git-scm.com/ ]
+# 🔒 Security Features
 
-2. Install Python Latest Version
-[ https://www.python.org/downloads/ ]
+VOTURO includes multiple security mechanisms including:
 
-3. Install Pip (Package Manager)
-[ https://pip.pypa.io/en/stable/installing/ ]
+* Django Authentication
+* CSRF Protection
+* Session Management
+* Role-Based Authorization
+* OTP Verification
+* Duplicate Vote Prevention
+* Protected Administrator Routes
+* Protected Voter Routes
 
-*Alternative to Pip is Homebrew*
+---
 
+# 📄 Professional PDF Reports
 
-### Installation
-**1. Create a Folder where you want to save the project**
+Election reports generated by VOTURO include:
 
-**2. Create a Virtual Environment and Activate**
+* VOTURO Logo
+* Election Title
+* Report Generation Date
+* Position-by-Position Breakdown
+* Candidate Vote Counts
+* Winning Candidate(s)
+* Total Votes Recorded
+* Administrator Signature Section
+* Professional Report Layout
 
-Install Virtual Environment First
-```
-$  pip install virtualenv
-```
+---
 
-Create Virtual Environment
+# 📊 Technology Stack
 
-For Windows
-```
-$  python -m venv venv
-```
-For Mac
-```
-$  python3 -m venv venv
-```
-For Linux
-```
-$  virtualenv .
-```
+* Python
+* Django
+* HTML5
+* CSS3
+* Bootstrap
+* JavaScript
+* SQLite (Development)
+* PostgreSQL (Production)
+* WhiteNoise
+* Gunicorn
+* WeasyPrint
+* Render
 
-Activate Virtual Environment
+---
 
-For Windows
-```
-$  source venv/scripts/activate
-```
+# 📂 Project Structure
 
-For Mac
-```
-$  source venv/bin/activate
-```
+```text
+e-voting-with-django/
 
-For Linux
-```
-$  source bin/activate
-```
-
-**3. Clone this project**
-```
-$  git clone https://github.com/jobic10/e-voting-with-django.git
-```
-
-Then, Enter the project
-```
-$  cd e-voting-with-django
+│
+├── account/
+├── administrator/
+├── voting/
+├── static/
+├── media/
+├── e_voting/
+├── manage.py
+├── requirements.txt
+├── build.sh
+├── render.yaml
+└── README.md
 ```
 
-**4. Install Requirements from 'requirements.txt'**
+---
+
+# 📸 Screenshots
+
+## Database Design
+
+<img src="ss/DB.png" width="700">
+
+---
+
+## Administrator Dashboard
+
+|                             |
+| --------------------------- |
+| <img src="ss/admin/1.png">  |
+| <img src="ss/admin/2.png">  |
+| <img src="ss/admin/3.png">  |
+| <img src="ss/admin/4.png">  |
+| <img src="ss/admin/5.png">  |
+| <img src="ss/admin/6.png">  |
+| <img src="ss/admin/7.png">  |
+| <img src="ss/admin/8.png">  |
+| <img src="ss/admin/9.png">  |
+| <img src="ss/admin/10.png"> |
+| <img src="ss/admin/11.png"> |
+| <img src="ss/admin/12.png"> |
+| <img src="ss/admin/13.png"> |
+| <img src="ss/admin/14.png"> |
+| <img src="ss/admin/15.png"> |
+| <img src="ss/admin/16.png"> |
+| <img src="ss/admin/17.png"> |
+| <img src="ss/admin/18.png"> |
+
+---
+
+## Voter Dashboard
+
+|                             |
+| --------------------------- |
+| <img src="ss/voter/1.png">  |
+| <img src="ss/voter/2.png">  |
+| <img src="ss/voter/3.png">  |
+| <img src="ss/voter/4.png">  |
+| <img src="ss/voter/5.png">  |
+| <img src="ss/voter/6.png">  |
+| <img src="ss/voter/7.png">  |
+| <img src="ss/voter/8.png">  |
+| <img src="ss/voter/9.png">  |
+| <img src="ss/voter/10.png"> |
+| <img src="ss/voter/11.png"> |
+| <img src="ss/voter/12.png"> |
+
+---
+
+# ⚙️ Installation
+
+## 1. Clone the Repository
+
+```bash
+git clone https://github.com/emmalux0001/Voturo.git
+
+cd Voturo
+```
+
+---
+
+## 2. Create a Virtual Environment
+
+Windows
+
+```bash
+python -m venv venv
+```
+
+Activate
+
+```bash
+venv\Scripts\activate
+```
+
+---
+
+## 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 4. Create a `.env` File
+
+Example
+
+```env
+SECRET_KEY=your-secret-key
+
+DEBUG=True
+
+SEND_OTP=False
+
+ALLOWED_HOSTS=127.0.0.1,localhost
+```
+
+---
+
+## 5. Apply Migrations
+
+```bash
+python manage.py migrate
+```
+
+---
+
+## 6. Create an Administrator Account
+
+```bash
+python manage.py createsuperuser
+```
+
+---
+
+## 7. Start the Development Server
+
+```bash
+python manage.py runserver
+```
+
+Open:
+
+```
+http://127.0.0.1:8000
+```
+
+---
+
+# 🚀 Deployment
+
+VOTURO is configured for deployment on **Render** using:
+
+* Gunicorn
+* PostgreSQL
+* WhiteNoise
+* Environment Variables
+* HTTPS
+* Automatic Static File Collection
+
+---
+
+# 📌 OTP Verification
+
+OTP verification can be enabled or disabled in `settings.py`.
+
 ```python
-$  pip3 install -r requirements.txt
+SEND_OTP = True
 ```
 
-**5. Run migrations and migrate**
-```python manage.py makemigrations```
-```python manage.py migrate```
+or
 
-**6. Now Run Server**
-
-Command for PC:
 ```python
-$ python manage.py runserver
+SEND_OTP = False
 ```
 
-Command for Mac:
-```python
-$ python3 manage.py runserver
-```
+When disabled, voters are automatically verified for testing purposes.
 
-Command for Linux:
-```python
-$ python3 manage.py runserver
-```
+---
 
-**7. Login Credentials**
+# 🛣️ Future Improvements
 
-Create Super User (HOD)
-Command for PC:
-```
-$  python manage.py createsuperuser
-```
+* Email Notifications
+* Two-Factor Authentication
+* QR Code Voter Verification
+* Face Recognition Login
+* Blockchain Vote Auditing
+* Live Election Analytics
+* Cloud Media Storage
+* Mobile Application
+* REST API Integration
+* Multi-Election Support
 
-Command for Mac:
-```
-$  python3 manage.py createsuperuser
-```
+---
 
-Command for Linux:
-```
-$  python3 manage.py createsuperuser
-```
+# 👨‍💻 Developer
 
+**Emmanuel Obughe**
 
+GitHub:
 
-Then Add Email and Password
+https://github.com/emmalux0001
 
-**or Use Default Credentials**
+Email:
 
-*For HOD /SuperAdmin*
-Email: admin@admin.com
-Password: admin
+[emmalux.digitalservices@gmail.com](mailto:emmalux.digitalservices@gmail.com)
 
-*For Staff*
-Email: staff@staff.com
-Password: staff
+---
 
-*For Student*
-Email: student@student.com
-Password: student
+# 🤝 Contributions
 
+Contributions are welcome.
 
+Feel free to fork the repository, submit pull requests or open issues for improvements and bug fixes.
 
-## For Sponsor or Projects Enquiry
-1. Email - emmalux.digitalservices@gmail.com
+---
 
+# ⭐ Support
 
+If you found this project useful, please consider giving it a **⭐ Star** on GitHub.
 
+---
 
-## How the system works
-Administrator is required to have created candidates. 
-Before creating candidates, the admin must have created positions
-After doing this, the voters can vote (provided that they are registered and verified)
+# 📜 License
 
-## How do voters get verified ?
-OTP is sent to voter's phone. In a case of OTP delivery error, voter can request for OTP again. 
-The OTP is sent via an SMS gateway. 
-Voters can request for OTP for a maximum of three times.
-Same OTP is sent to voters
+This project is licensed under the MIT License.
 
-## Can OTP verification be bypassed ?
-Yeah, sure.
-Open `settings.py` and toggle `SEND_OTP` to  `False`
-Then, wait till server restarts
+---
 
-## Open to contribution ?
-Yeah. Pull requests are welcomed.
+<p align="center">
 
+<b>VOTURO</b>
 
-## Having any issue using this ?
-Please, let us know. Open up an issue. 
+Secure • Transparent • Trusted
 
-
+</p>
