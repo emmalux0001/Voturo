@@ -1,0 +1,19 @@
+.skin-blue .main-header .logo{
+    background:#002b7f !important;
+}
+
+.skin-blue .main-header .navbar{
+    background:#0047ab !important;
+}
+
+.skin-blue .main-sidebar{
+    background:#0f172a !important;
+}
+
+.sidebar-menu>li.active>a{
+    border-left:4px solid #ff1744 !important;
+}
+
+.sidebar-menu>li:hover>a{
+    background:#172554 !important;
+}

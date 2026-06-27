@@ -2,10 +2,17 @@
 <header class="main-header">
   <!-- Logo -->
   <a href="{% url 'adminDashboard' %}" class="logo">
-    <!-- mini logo for sidebar mini 50x50 pixels -->
-    <span class="logo-mini"><b>V</b>S</span>
-    <!-- logo for regular state and mobile devices -->
-    <span class="logo-lg"><b>Voting System </span>
+
+    <!-- Mini Logo -->
+    <span class="logo-mini">
+        <img src="{% static 'images/logo.png' %}"
+             alt="Logo"
+             style="height:30px;">
+    </span>
+
+    <!-- Full Logo -->
+    
+
   </a>
   <!-- Header Navbar: style can be found in header.less -->
   <nav class="navbar navbar-static-top">
@@ -19,13 +26,13 @@
         <!-- User Account: style can be found in dropdown.less -->
         <li class="dropdown user user-menu">
           <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-            <img src="{% static 'images/people.png' %}" class="user-image" alt="User Image">
+            <img src="{% static 'images/logo.png' %}" class="user-image" alt="Logo">
             <span class="hidden-xs">{{ request.user }}</span>
           </a>
           <ul class="dropdown-menu">
             <!-- User image -->
             <li class="user-header">
-              <img src="{% static 'images/people.png' %}" class="img-circle" alt="User Image">
+              <img src="{% static 'images/logo.png' %}" class="img-circle" alt="Logo">
 
               <p>
                 System Administrator                <small>Member since Mar. 2021</small>

@@ -6,8 +6,12 @@ from voting.forms import *
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
 from django.conf import settings
-import json  # Not used
+from django.db.models import Count
 from django_renderpdf.views import PDFView
+from django.utils import timezone
+import json  # Not used
+
+
 
 
 def find_n_winners(data, n):
@@ -36,57 +40,98 @@ class PrintView(PDFView):
 
     @property
     def download_name(self):
-        return "result.pdf"
+        return "VOTURO_Election_Report.pdf"
 
     def get_context_data(self, *args, **kwargs):
-        title = "E-voting"
+
+        title = "VOTURO Election Report"
+
         try:
-            file = open(settings.ELECTION_TITLE_PATH, 'r')
-            title = file.read()
-        except:
+            with open(settings.ELECTION_TITLE_PATH, "r") as file:
+                title = file.read().strip()
+        except Exception:
             pass
+
         context = super().get_context_data(*args, **kwargs)
+
         position_data = {}
+
+        total_votes = 0
+
         for position in Position.objects.all():
+
             candidate_data = []
+
             winner = ""
+
             for candidate in Candidate.objects.filter(position=position):
-                this_candidate_data = {}
+
                 votes = Votes.objects.filter(candidate=candidate).count()
-                this_candidate_data['name'] = candidate.fullname
-                this_candidate_data['votes'] = votes
-                candidate_data.append(this_candidate_data)
-            print("Candidate Data For  ", str(
-                position.name), " = ", str(candidate_data))
-            # ! Check Winner
+
+                total_votes += votes
+
+                candidate_data.append({
+                    "name": candidate.fullname,
+                    "votes": votes
+                })
+
             if len(candidate_data) < 1:
-                winner = "Position does not have candidates"
+
+                winner = "No candidates for this position."
+
             else:
-                # Check if max_vote is more than 1
+
                 if position.max_vote > 1:
+
                     winner = find_n_winners(candidate_data, position.max_vote)
+
                 else:
 
-                    winner = max(candidate_data, key=lambda x: x['votes'])
-                    if winner['votes'] == 0:
-                        winner = "No one voted for this yet position, yet."
+                    winner = max(candidate_data, key=lambda x: x["votes"])
+
+                    if winner["votes"] == 0:
+
+                        winner = "No votes have been recorded."
+
                     else:
-                        """
-                        https://stackoverflow.com/questions/18940540/how-can-i-count-the-occurrences-of-an-item-in-a-list-of-dictionaries
-                        """
-                        count = sum(1 for d in candidate_data if d.get(
-                            'votes') == winner['votes'])
+
+                        count = sum(
+                            1
+                            for d in candidate_data
+                            if d.get("votes") == winner["votes"]
+                        )
+
                         if count > 1:
-                            winner = f"There are {count} candidates with {winner['votes']} votes"
+
+                            winner = f"Tie between {count} candidates with {winner['votes']} votes"
+
                         else:
-                            winner = "Winner : " + winner['name']
-            print("Candidate Data For  ", str(
-                position.name), " = ", str(candidate_data))
+
+                            winner = "🏆 ELECTED: " + winner["name"]
+
             position_data[position.name] = {
-                'candidate_data': candidate_data, 'winner': winner, 'max_vote': position.max_vote}
-        context['positions'] = position_data
-        print(context)
+                "candidate_data": candidate_data,
+                "winner": winner,
+                "max_vote": position.max_vote,
+            }
+
+        context["title"] = title
+        context["positions"] = position_data
+
+        # NEW INFORMATION FOR PDF
+
+        context["generated_on"] = timezone.now()
+
+        context["total_voters"] = Voter.objects.count()
+
+        context["total_votes"] = Votes.objects.count()
+
+        context["total_positions"] = Position.objects.count()
+
+        context["total_candidates"] = Candidate.objects.count()
+
         return context
+
 
 
 def dashboard(request):
@@ -391,3 +436,6 @@ def resetVote(request):
     Voter.objects.all().update(voted=False, verified=False, otp=None)
     messages.success(request, "All votes has been reset")
     return redirect(reverse('viewVotes'))
+
+
+

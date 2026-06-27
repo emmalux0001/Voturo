@@ -39,7 +39,10 @@ def generate_ballot(display_controls=False):
                 instruction = "Select only one candidate"
                 input_box = '<input value="'+str(candidate.id)+'" type="radio" class="flat-red ' + \
                     position_name+'" name="'+position_name+'">'
-            image = "/media/" + str(candidate.photo)
+            if candidate.photo:
+                image = candidate.photo.url
+            else:
+                image = "/static/images/default-user.png"
             candidates_data = candidates_data + '<li>' + input_box + '<button type="button" class="btn btn-primary btn-sm btn-flat clist platform" data-fullname="'+candidate.fullname+'" data-bio="'+candidate.bio+'"><i class="fa fa-search"></i> Platform</button><img src="' + \
                 image+'" height="100px" width="100px" class="clist"><span class="cname clist">' + \
                 candidate.fullname+'</span></li>'
@@ -76,8 +79,9 @@ def generate_ballot(display_controls=False):
         </div>
         </div>
         """
-        position.priority = num
-        position.save()
+        if position.priority != num:
+            position.priority = num
+            position.save(update_fields=["priority"])
         num = num + 1
         candidates_data = ''
     return output
@@ -102,7 +106,9 @@ def generate_otp():
 def dashboard(request):
     user = request.user
     # * Check if this voter has been verified
-    if user.voter.otp is None or user.voter.verified == False:
+    if not user.voter.voted and (
+        user.voter.otp is None or user.voter.verified == False
+    ):
         if not settings.SEND_OTP:
             # Bypass
             msg = bypass_otp()

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: voturo
+    runtime: python
+    plan: free
+
+    buildCommand: "./build.sh"
+
+    startCommand: "gunicorn e_voting.wsgi:application"
