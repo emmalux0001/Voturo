@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: voturo
+    runtime: python
+    plan: free
+
+    buildCommand: "./build.sh"
+
+    startCommand: "gunicorn e_voting.wsgi:application"
+
+    envVars:
+      - key: DEBUG
+        value: False
+
+      - key: SEND_OTP
+        value: False
