@@ -24,7 +24,13 @@
       <td>{{ candidate.fullname }}</td>
       <td>{{ candidate.position }}</td>
       <td>{{ candidate.bio }}</td>
-      <td><img src="/media/{{ candidate.photo }}" width="80" height="80" alt="{{ candidate.fullname }}'s Avatar" class="img img-fluid"></td>
+      <td>
+        {% if candidate.photo %}
+          <img src="{{ candidate.photo.url }}" alt="{{ candidate.fullname }}'s Avatar" class="candidate-table-photo">
+        {% else %}
+          <span class="text-muted">No photo</span>
+        {% endif %}
+      </td>
       
       <td>
         <button class='btn btn-success btn-sm edit btn-flat' data-id='{{ candidate.id }}'><i class='fa fa-edit'></i> Edit</button>

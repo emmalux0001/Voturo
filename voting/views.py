@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect, reverse
 from account.views import account_login
-from .models import Position, Candidate, Voter, Votes
+from .models import Position, Candidate, Voter, Votes, ElectionSchedule, AuditLog, Election
 from django.http import JsonResponse
 from django.utils.text import slugify
+from django.utils.html import escape
 from django.contrib import messages
 from django.conf import settings
 from django.http import JsonResponse
@@ -18,73 +19,94 @@ def index(request):
     # return render(request, "voting/login.html", context)
 
 
-def generate_ballot(display_controls=False):
-    positions = Position.objects.order_by('priority').all()
+def generate_ballot(display_controls=False, election=None):
+    election = election or Election.current()
+    positions = Position.objects.filter(election=election).order_by('priority').all()
     output = ""
-    candidates_data = ""
     num = 1
-    # return None
+    total_positions = positions.count()
+    
     for position in positions:
         name = position.name
         position_name = slugify(name)
         candidates = Candidate.objects.filter(position=position)
+        candidates_data = ""
+        instruction = (
+            f"You may select up to {position.max_vote} candidates"
+            if position.max_vote > 1
+            else "Select only one candidate"
+        )
+        
         for candidate in candidates:
             if position.max_vote > 1:
-                instruction = "You may select up to " + \
-                    str(position.max_vote) + " candidates"
-                input_box = '<input type="checkbox" value="'+str(candidate.id)+'" class="flat-red ' + \
-                    position_name+'" name="' + \
-                    position_name+"[]" + '">'
+                input_box = f'<input type="checkbox" value="{candidate.id}" class="flat-red {position_name}" name="{position_name}[]">'
             else:
-                instruction = "Select only one candidate"
-                input_box = '<input value="'+str(candidate.id)+'" type="radio" class="flat-red ' + \
-                    position_name+'" name="'+position_name+'">'
-            if candidate.photo:
-                image = candidate.photo.url
-            else:
-                image = "/static/images/default-user.png"
-            candidates_data = candidates_data + '<li>' + input_box + '<button type="button" class="btn btn-primary btn-sm btn-flat clist platform" data-fullname="'+candidate.fullname+'" data-bio="'+candidate.bio+'"><i class="fa fa-search"></i> Platform</button><img src="' + \
-                image+'" height="100px" width="100px" class="clist"><span class="cname clist">' + \
-                candidate.fullname+'</span></li>'
-        up = ''
-        if position.priority == 1:
-            up = 'disabled'
-        down = ''
-        if position.priority == positions.count():
-            down = 'disabled'
-        output = output + f"""<div class="row">	<div class="col-xs-12"><div class="box box-solid" id="{position.id}">
-             <div class="box-header with-border">
-            <h3 class="box-title"><b>{name}</b></h3>"""
-
+                input_box = f'<input value="{candidate.id}" type="radio" class="flat-red {position_name}" name="{position_name}">'
+                
+            image = candidate.photo.url if candidate.photo else "/static/images/people.png"
+            fullname = escape(candidate.fullname)
+            bio = escape(candidate.bio or "")
+                
+            candidates_data += f"""
+            <li class="candidate-selection-card">
+                <div class="input-element-wrapper">
+                    {input_box}
+                </div>
+                <img src="{escape(image)}" class="candidate-avatar" alt="{fullname}">
+                <div class="candidate-details">
+                    <h5 class="candidate-profile-name">{fullname}</h5>
+                    <button type="button" class="btn btn-default btn-xs btn-flat platform"
+                            data-fullname="{fullname}" data-bio="{bio}">
+                        <i class="fa fa-search"></i> Manifesto
+                    </button>
+                </div>
+            </li>
+            """
+            
+        up = 'disabled' if position.priority == 1 else ''
+        down = 'disabled' if position.priority == total_positions else ''
+        if not candidates_data:
+            candidates_data = """
+            <li class="candidate-empty-state">
+                <i class="fa fa-user-o"></i>
+                <strong>No candidates available</strong>
+                <span>This position is not ready for voting yet.</span>
+            </li>
+            """
+        
+        output += f"""
+        <div class="position-card-wrapper" id="{position.id}">
+            <div class="position-card-header">
+                <div class="position-title-group">
+                    <h3>{escape(name)}</h3>
+                    <p class="position-instruction">{instruction}</p>
+                </div>
+                <div class="position-controls-group">
+        """
+        
         if display_controls:
-            output = output + f""" <div class="pull-right box-tools">
-        <button type="button" class="btn btn-default btn-sm moveup" data-id="{position.id}" {up}><i class="fa fa-arrow-up"></i> </button>
-        <button type="button" class="btn btn-default btn-sm movedown" data-id="{position.id}" {down}><i class="fa fa-arrow-down"></i></button>
-        </div>"""
-
-        output = output + f"""</div>
-        <div class="box-body">
-        <p>{instruction}
-        <span class="pull-right">
-        <button type="button" class="btn btn-success btn-sm btn-flat reset" data-desc="{position_name}"><i class="fa fa-refresh"></i> Reset</button>
-        </span>
-        </p>
-        <div id="candidate_list">
-        <ul>
-        {candidates_data}
-        </ul>
-        </div>
-        </div>
-        </div>
-        </div>
+            output += f"""
+                    <button type="button" class="btn btn-default btn-sm moveup" data-id="{position.id}" {up}><i class="fa fa-arrow-up"></i></button>
+                    <button type="button" class="btn btn-default btn-sm movedown" data-id="{position.id}" {down}><i class="fa fa-arrow-down"></i></button>
+            """
+            
+        output += f"""
+                    <button type="button" class="btn btn-default btn-sm btn-flat reset" data-desc="{position_name}"><i class="fa fa-refresh"></i> Clear</button>
+                </div>
+            </div>
+            <ul class="candidate-grid-list">
+                {candidates_data}
+            </ul>
         </div>
         """
+        
         if position.priority != num:
             position.priority = num
             position.save(update_fields=["priority"])
-        num = num + 1
-        candidates_data = ''
+        num += 1
+        
     return output
+
 
 
 def fetch_ballot(request):
@@ -105,6 +127,11 @@ def generate_otp():
 
 def dashboard(request):
     user = request.user
+    election = Election.current()
+    schedule = ElectionSchedule.current()
+    if not user.voter.voted and not schedule.is_open:
+        return render_schedule_closed(request, schedule)
+
     # * Check if this voter has been verified
     if not user.voter.voted and (
         user.voter.otp is None or user.voter.verified == False
@@ -113,18 +140,21 @@ def dashboard(request):
             # Bypass
             msg = bypass_otp()
             messages.success(request, msg)
-            return redirect(reverse('show_ballot'))
+            user.voter.refresh_from_db()
         else:
             return redirect(reverse('voterVerify'))
-    else:
-        if user.voter.voted:  # * User has voted
-            # To display election result or candidates I voted for ?
-            context = {
-                'my_votes': Votes.objects.filter(voter=user.voter),
-            }
-            return render(request, "voting/voter/result.html", context)
-        else:
-            return redirect(reverse('show_ballot'))
+
+    context = {
+        'my_votes': Votes.objects.filter(election=election, voter=user.voter),
+        'election': election,
+        'schedule': schedule,
+        'page_title': 'Voter Dashboard',
+    }
+
+    if user.voter.voted:
+        return render(request, "voting/voter/result.html", context)
+
+    return render(request, "voting/voter/dashboard.html", context)
 
 
 def verify(request):
@@ -183,9 +213,43 @@ def resend_otp(request):
 
 
 def bypass_otp():
-    Voter.objects.all().filter(otp=None, verified=False).update(otp="0000", verified=True)
+    Voter.objects.filter(election=Election.current(), otp=None, verified=False).update(otp="0000", verified=True)
     response = "Kindly cast your vote"
     return response
+
+
+def get_schedule_context():
+    schedule = ElectionSchedule.current()
+    return {
+        'schedule': schedule,
+        'schedule_status': schedule.status_label,
+    }
+
+
+def render_schedule_closed(request, schedule=None):
+    context = {
+        'schedule': schedule or ElectionSchedule.current(),
+        'page_title': 'Election Schedule',
+    }
+    return render(request, "voting/voter/scheduled.html", context)
+
+
+def get_client_ip(request):
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR")
+
+
+def log_vote_audit(request, description):
+    AuditLog.objects.create(
+        actor=request.user if request.user.is_authenticated else None,
+        election=Election.current(),
+        action="vote",
+        target="Ballot",
+        description=description,
+        ip_address=get_client_ip(request),
+    )
 
 
 def send_sms(phone_number, msg):
@@ -242,14 +306,27 @@ def show_ballot(request):
     if request.user.voter.voted:
         messages.error(request, "You have voted already")
         return redirect(reverse('voterDashboard'))
-    ballot = generate_ballot(display_controls=False)
+    schedule = ElectionSchedule.current()
+    if not schedule.is_open:
+        return render_schedule_closed(request, schedule)
+    election = Election.current()
+    ballot = generate_ballot(display_controls=False, election=election)
     context = {
-        'ballot': ballot
+        'ballot': ballot,
+        **get_schedule_context(),
     }
     return render(request, "voting/voter/ballot.html", context)
 
 
 def preview_vote(request):
+    election = Election.current()
+    schedule = ElectionSchedule.current()
+    if not schedule.is_open:
+        return JsonResponse({
+            "error": True,
+            "message": [f"Election is {schedule.status_label.lower()}. Ballot preview is unavailable."]
+        }, safe=False)
+
     if request.method != 'POST':
         error = True
         response = "Please browse the system properly"
@@ -260,7 +337,7 @@ def preview_vote(request):
         form.pop('csrfmiddlewaretoken', None)
         error = False
         data = []
-        positions = Position.objects.all()
+        positions = Position.objects.filter(election=election)
         for position in positions:
             max_vote = position.max_vote
             pos = slugify(position.name)
@@ -329,6 +406,12 @@ def submit_ballot(request):
         messages.error(request, "Please, browse the system properly")
         return redirect(reverse('show_ballot'))
 
+    election = Election.current()
+    schedule = ElectionSchedule.current()
+    if not schedule.is_open:
+        messages.error(request, f"Election is {schedule.status_label.lower()}. Voting is not available now.")
+        return redirect(reverse('voterDashboard'))
+
     # Verify if the voter has voted or not
     voter = request.user.voter
     if voter.voted:
@@ -343,7 +426,7 @@ def submit_ballot(request):
     if len(form.keys()) < 1:
         messages.error(request, "Please select at least one candidate")
         return redirect(reverse('show_ballot'))
-    positions = Position.objects.all()
+    positions = Position.objects.filter(election=election)
     form_count = 0
     for position in positions:
         max_vote = position.max_vote
@@ -365,6 +448,7 @@ def submit_ballot(request):
                         candidate = Candidate.objects.get(
                             id=form_candidate_id, position=position)
                         vote = Votes()
+                        vote.election = election
                         vote.candidate = candidate
                         vote.voter = voter
                         vote.position = position
@@ -385,6 +469,7 @@ def submit_ballot(request):
                 candidate = Candidate.objects.get(
                     position=position, id=form_position)
                 vote = Votes()
+                vote.election = election
                 vote.candidate = candidate
                 vote.voter = voter
                 vote.position = position
@@ -395,7 +480,7 @@ def submit_ballot(request):
                 return redirect(reverse('show_ballot'))
     # Count total number of records inserted
     # Check it viz-a-viz form_count
-    inserted_votes = Votes.objects.filter(voter=voter)
+    inserted_votes = Votes.objects.filter(election=election, voter=voter)
     if (inserted_votes.count() != form_count):
         # Delete
         inserted_votes.delete()
@@ -405,5 +490,6 @@ def submit_ballot(request):
         # Update Voter profile to voted
         voter.voted = True
         voter.save()
+        log_vote_audit(request, f"{voter} cast {form_count} vote(s)")
         messages.success(request, "Thanks for voting")
         return redirect(reverse('voterDashboard'))

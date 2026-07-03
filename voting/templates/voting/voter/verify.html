@@ -1,26 +1,20 @@
 {% extends 'root.html' %}
+{% block body_class %}voter-flow-page{% endblock body_class %}
+{% block page_header %}{% endblock page_header %}
 {% block content %}
 <section class="content">
   {% load static %}
 
-  <div class="text-center">
-      <img src="{% static 'images/logo.png' %}"
-          style="height:100px;margin-bottom:10px;">
-
-      <h1 class="page-header text-center title">
-          <b>{{ TITLE }}</b>
-      </h1>
-  </div>
+  {% include 'voting/voter/_hero.html' with subtitle='Verify your account ownership before opening the ballot.' %}
 <div class="row">
 <div class="col-sm-10 col-sm-offset-1">
 
-<div class="alert alert-danger alert-dismissible" id="alert" style="display:none;">
+<div class="alert alert-danger alert-dismissible voturo-alert" id="alert">
 <button type="button" class="close" data-dismiss="alert"
 aria-hidden="true">&times;</button>
 <span class="message"></span>
 </div>
 
-                  <!-- Voting Ballot -->
 <form method="POST" id="ballotForm" action="{% url 'verify_otp' %}">
   {% csrf_token %}
 <div class="row">
@@ -36,7 +30,7 @@ aria-hidden="true">&times;</button>
           <div id="candidate_list">
               <p><span class="pull-right">
                       <a id="request_otp"
-                          class="btn btn-success btn-sm btn-flat "><i
+                          class="btn btn-success btn-sm btn-flat"><i
                               class="fa fa-refresh"></i> Request OTP</a>
                   </span>
               </p>

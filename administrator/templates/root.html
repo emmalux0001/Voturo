@@ -3,7 +3,7 @@
 <html>
 {% include 'header.html' %}
 
-<body class="hold-transition skin-blue sidebar-mini">
+<body class="hold-transition skin-blue sidebar-mini voturo-admin {% block body_class %}{% endblock body_class %}">
   <div class="wrapper">
 
  {% include "navbar.html" %}
@@ -43,15 +43,18 @@
   <!-- Content Wrapper. Contains page content -->
   <div class="content-wrapper">
     <!-- Content Header (Page header) -->
-    <section class="content-header">
-      <h1>
-        {{ page_title }}
-      </h1>
-      <ol class="breadcrumb">
-        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
-        <li class="active">{{ page_title }}</li>
-      </ol>
-    </section>
+    {% block page_header %}
+      <section class="content-header voturo-page-header">
+        <div>
+          <h1>{{ page_title }}</h1>
+          <p>{{ page_subtitle|default:"Manage your secure election workspace." }}</p>
+        </div>
+        <ol class="breadcrumb">
+          <li><a href="{% url 'adminDashboard' %}"><i class="fa fa-dashboard"></i> Home</a></li>
+          <li class="active">{{ page_title }}</li>
+        </ol>
+      </section>
+    {% endblock page_header %}
   {% block content %}
     
   {% endblock content %}

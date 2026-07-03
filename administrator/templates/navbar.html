@@ -10,8 +10,7 @@
              style="height:30px;">
     </span>
 
-    <!-- Full Logo -->
-    
+    <span class="logo-lg"><b>VOTURO</b></span>
 
   </a>
   <!-- Header Navbar: style can be found in header.less -->
@@ -35,7 +34,8 @@
               <img src="{% static 'images/logo.png' %}" class="img-circle" alt="Logo">
 
               <p>
-                System Administrator                <small>Member since Mar. 2021</small>
+                {{ request.user }}
+                <small>Election administrator</small>
               </p>
             </li>
             <li class="user-footer">

@@ -1,0 +1,60 @@
+{% extends 'root.html' %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="box">
+        <div class="box-header with-border">
+          <h3 class="box-title"><b>Current Election</b></h3>
+        </div>
+        <form method="POST" action="{% url 'election_settings' %}">
+          {% csrf_token %}
+          <div class="box-body">
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+              <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                <span class="text-danger">{{ field.errors }}</span>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="box-footer">
+            <button type="submit" class="btn btn-primary btn-flat"><i class="fa fa-save"></i> Save Election</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="box">
+        <div class="box-header with-border">
+          <h3 class="box-title"><b>Result Publishing</b></h3>
+        </div>
+        <div class="box-body">
+          {% if election.results_published %}
+            <span class="status-pill status-open">Published</span>
+            <p class="text-muted publish-copy">Voters can view election results.</p>
+            <form method="POST" action="{% url 'election_settings' %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="unpublish">
+              <button type="submit" class="btn btn-warning btn-flat"><i class="fa fa-eye-slash"></i> Unpublish Results</button>
+            </form>
+          {% else %}
+            <span class="status-pill status-closed">Hidden</span>
+            <p class="text-muted publish-copy">Results are hidden from voters until published.</p>
+            <form method="POST" action="{% url 'election_settings' %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="publish">
+              <button type="submit" class="btn btn-success btn-flat"><i class="fa fa-check-circle"></i> Publish Results</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

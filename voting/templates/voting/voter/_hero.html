@@ -1,0 +1,8 @@
+{% load static %}
+<div class="voter-hero text-center">
+  <img src="{% static 'images/logo.png' %}" class="voter-hero-logo" alt="VOTURO Logo">
+  <h1>{{ TITLE }}</h1>
+  {% if subtitle %}
+    <p>{{ subtitle }}</p>
+  {% endif %}
+</div>

@@ -1,0 +1,41 @@
+{% extends 'root.html' %}
+
+{% block body_class %}voter-flow-page{% endblock body_class %}
+{% block page_header %}{% endblock page_header %}
+
+{% block content %}
+<section class="content">
+  {% include 'voting/voter/_hero.html' with subtitle='Your voter workspace for the current election.' %}
+
+  <div class="row">
+    <div class="col-md-8 col-md-offset-2">
+      <div class="box voter-dashboard-card">
+        <div class="box-body">
+          <div class="voter-status-grid">
+            <div>
+              <span class="status-label">Election</span>
+              <strong>{{ election.title }}</strong>
+            </div>
+            <div>
+              <span class="status-label">Voting Window</span>
+              <strong>{{ schedule.status_label }}</strong>
+            </div>
+            <div>
+              <span class="status-label">Your Status</span>
+              <strong>{% if request.user.voter.voted %}Voted{% else %}Ready{% endif %}</strong>
+            </div>
+          </div>
+
+          <div class="text-center voter-dashboard-action">
+            {% if schedule.is_open %}
+              <a href="{% url 'show_ballot' %}" class="btn btn-success btn-lg btn-flat"><i class="fa fa-check-square-o"></i> Open Ballot</a>
+            {% else %}
+              <button class="btn btn-default btn-lg btn-flat" disabled>Ballot Unavailable</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

@@ -23,15 +23,19 @@ urlpatterns = [
     path('candidate/view', views.view_candidate_by_id, name='viewCandidate'),
 
     # * Settings (Ballot Position and Election Title)
+    path("settings/election/", views.election_settings, name='election_settings'),
     path("settings/ballot/position", views.ballot_position, name='ballot_position'),
     path("settings/ballot/title/", views.ballot_title, name='ballot_title'),
+    path("settings/election/schedule/", views.election_schedule, name='election_schedule'),
     path("settings/ballot/position/update/<int:position_id>/<str:up_or_down>/",
          views.update_ballot_position, name='update_ballot_position'),
 
     # * Votes
     path('votes/view', views.viewVotes, name='viewVotes'),
     path('votes/reset/', views.resetVote, name='resetVote'),
-    # path('votes/print/', views.PrintView.as_view(), name='printResult'),
+    path('votes/print/', views.PrintView.as_view(), name='printResult'),
+    path('votes/export/csv/', views.export_votes_csv, name='exportVotesCsv'),
+    path('audit/logs/', views.audit_logs, name='auditLogs'),
 
 
 

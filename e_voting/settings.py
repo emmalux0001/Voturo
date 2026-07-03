@@ -149,6 +149,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 
+MEDIA_ROOT = BASE_DIR / "media"
+
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -180,12 +182,15 @@ ELECTION_TITLE_PATH = os.path.join(
 SEND_OTP = os.getenv("SEND_OTP", "False") == "True"  # If you toggle this to False, Kindly use 0000 as your OTP
 
 CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.getenv("dkkwj7s5q"),
-    "API_KEY": os.getenv("811983672668999"),
-    "API_SECRET": os.getenv("LXz2Jhi73bna54msz2zpsEpRVAh8KbeYRL"),
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
 }
 
-DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+if all(CLOUDINARY_STORAGE.values()):
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+else:
+    DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
 CSRF_TRUSTED_ORIGINS = [
     "https://*.onrender.com",

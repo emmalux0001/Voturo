@@ -1,167 +1,155 @@
 {% extends 'root.html' %}
 {% load static %}
+
+{% block page_header %}
+<section class="content-header voturo-page-header dashboard-hero">
+  <div>
+    <span class="eyebrow">Election Command Center</span>
+    <h1>Welcome back, {{ request.user.first_name|default:"Administrator" }}</h1>
+    <p>Monitor turnout, ballot coverage, and live vote distribution.</p>
+  </div>
+  <ol class="breadcrumb">
+    <li><a href="{% url 'adminDashboard' %}"><i class="fa fa-dashboard"></i> Home</a></li>
+    <li class="active">Dashboard</li>
+  </ol>
+</section>
+{% endblock page_header %}
+
 {% block content %}
-<!-- Main content -->
-    <section class="content">
-            <!-- Small boxes (Stat box) -->
-      <div class="row">
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-blue">
-            <div class="inner">
-              <h3>{{ position_count }}</h3>
-              <p>No. of Positions</p>
-            </div>
-            <div class="icon">
-              <i class="fa fa-tasks"></i>
-            </div>
-            <a href="{% url 'viewPositions' %}" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
-          </div>
-        </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-red">
-            <div class="inner">
-              <h3>{{ candidate_count }}</h3>          
-              <p>No. of Candidates</p>
-            </div>
-            <div class="icon">
-              <i class="fa fa-black-tie"></i>
-            </div>
-            <a href="{% url 'viewCandidates' %}" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
-          </div>
-        </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-green">
-            <div class="inner">
-              <h3>{{ voters_count }}</h3>             
-              <p>Total Voters</p>
-            </div>
-            <div class="icon">
-              <i class="fa fa-users"></i>
-            </div>
-            <a href="{% url 'adminViewVoters' %}" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
-          </div>
-        </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-yellow">
-            <div class="inner">
-              <h3>{{ voted_voters_count }}</h3>
-              <p>Voters Voted</p>
-            </div>
-            <div class="icon">
-              <i class="fa fa-edit"></i>
-            </div>
-            <a href="{% url 'viewVotes' %}" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
-          </div>
-        </div>
-        <!-- ./col -->
-      </div>
-
-      <div class="row">
-        <div class="col-xs-12">
-          <h3>Votes Tally
-            
-          </h3>
-        </div>
-      </div>
-
-     {% for position in positions %}
-     {% if not forloop.counter|divisibleby:2 %}
-     <div class='row'>
-     {% endif %}
-     <div class='col-sm-6'>
-      <div class='box box-solid'>
-        <div class='box-header with-border'>
-          <h4 class='box-title'><b>{{ position.name }}</b></h4>
-        </div>
-        <div class='box-body'>
-          <div class='chart'>
-            <canvas id='{{ position.name|slugify }}' style='height:200px'></canvas>
-          </div>
+<section class="content">
+  <div class="row metric-row">
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-card">
+        <div class="dashboard-icon"><i class="fa fa-sitemap"></i></div>
+        <div>
+          <h2>{{ position_count }}</h2>
+          <p>Election Positions</p>
         </div>
       </div>
     </div>
-    {% if forloop.counter|divisibleby:2 %}
-     </div>
-     {% endif %}
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-card">
+        <div class="dashboard-icon"><i class="fa fa-user-circle"></i></div>
+        <div>
+          <h2>{{ candidate_count }}</h2>
+          <p>Candidates</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-card">
+        <div class="dashboard-icon"><i class="fa fa-users"></i></div>
+        <div>
+          <h2>{{ voters_count }}</h2>
+          <p>Registered Voters</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-card">
+        <div class="dashboard-icon"><i class="fa fa-check-circle"></i></div>
+        <div>
+          <h2>{{ voted_voters_count }}</h2>
+          <p>Votes Cast</p>
+          <small>{{ turnout }}% Turnout</small>
+        </div>
+      </div>
+    </div>
+  </div>
 
-     {% endfor %}
-     {% if not forloop.counter|divisibleby:2 %}
-     </div>
-     {% endif %}
-      </section>
-      
-      {% endblock content %}
+  <div class="box quick-actions-box">
+    <div class="box-header with-border">
+      <h3 class="box-title"><b>Quick Actions</b></h3>
+    </div>
+    <div class="box-body">
+      <a class="btn btn-primary" href="{% url 'viewPositions' %}"><i class="fa fa-sitemap"></i> Positions</a>
+      <a class="btn btn-success" href="{% url 'viewCandidates' %}"><i class="fa fa-user-circle"></i> Candidates</a>
+      <a class="btn btn-info" href="{% url 'adminViewVoters' %}"><i class="fa fa-user-plus"></i> Register Voter</a>
+      <a class="btn btn-danger" href="{% url 'printResult' %}"><i class="fa fa-print"></i> Print Results</a>
+    </div>
+  </div>
 
-      <!-- New Block -->
-      {% block custom_js %}
-      <script src="{% static 'bower_components/chart.js/Chart.js' %}"></script>
-<!-- ChartJS Horizontal Bar -->
+  <div class="box recent-activity-box">
+    <div class="box-header with-border">
+      <h3 class="box-title"><b>Recent Activity</b></h3>
+      <a href="{% url 'auditLogs' %}" class="btn btn-default btn-xs pull-right">View All</a>
+    </div>
+    <div class="box-body">
+      {% for log in recent_activity %}
+        <div class="activity-row">
+          <span class="audit-action audit-{{ log.action }}">{{ log.get_action_display }}</span>
+          <div>
+            <strong>{{ log.target }}</strong>
+            <p>{{ log.description }}</p>
+            <small>{{ log.actor|default:"System" }} · {{ log.created_at|date:"M d, Y H:i" }}</small>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted">No audit activity yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="section-heading">
+    <h2>Live Election Statistics</h2>
+    <p class="text-muted">Vote distribution across all positions.</p>
+  </div>
+
+  <div class="row chart-grid">
+  {% for position in positions %}
+      <div class="col-md-6">
+        <div class="box box-solid chart-card">
+          <div class="box-header with-border">
+            <h4><b>{{ position.name }}</b></h4>
+            <p class="text-muted">{{ position.candidate_set.count }} Candidates</p>
+          </div>
+          <div class="box-body">
+            {% if position.candidate_set.count %}
+              <div class="chart"><canvas id="{{ position.name|slugify }}" style="height:280px"></canvas></div>
+            {% else %}
+              <div class="empty-chart-state">
+                <i class="fa fa-users fa-3x"></i>
+                <h4>No candidates registered yet.</h4>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+  {% endfor %}
+  </div>
+
+  <hr>
+  <div class="text-center text-muted dashboard-footer-note">
+    <strong>VOTURO Enterprise Voting Platform</strong><br>
+    Version 2.0<br>
+    Secure, Transparent, Trusted
+  </div>
+</section>
+{% endblock content %}
+
+{% block custom_js %}
+<script src="{% static 'bower_components/chart.js/Chart.js' %}"></script>
 <script src="{% static 'bower_components/chart.js/Chart.HorizontalBar.js' %}"></script>
-      
-{% for key, value in chart_data.items  %}
+{% for key, value in chart_data.items %}
 <script>
-  $(function() {
-    var rowid = '{{ value.pos_id }}';
-    var description = '{{ key|safe|slugify }}';
-    var barChartCanvas = $('#' + description).get(0).getContext('2d')
-    var barChart = new Chart(barChartCanvas)
-    var barChartData = {
-      labels: {{ value.candidates|safe }},
-      datasets: [{
-        label: 'Votes',
-        fillColor: 'rgba(60,141,188,0.9)',  
-        strokeColor: 'rgba(60,141,188,0.8)',
-        pointColor: '#3b8bba',
-        pointStrokeColor: 'rgba(60,141,188,1)',
-        pointHighlightFill: '#fff',
-        pointHighlightStroke: 'rgba(60,141,188,1)',
-        data: {{ value.votes|safe }}
-      }]
-    }
-    var barChartOptions = {
-      //Boolean - Whether the scale should start at zero, or an order of magnitude down from the lowest value
-      scaleBeginAtZero: true,
-      //Boolean - Whether grid lines are shown across the chart
-      scaleShowGridLines: true,
-      //String - Colour of the grid lines
-      scaleGridLineColor: 'rgba(0,0,0,.05)',
-      //Number - Width of the grid lines
-      scaleGridLineWidth: 1,
-      //Boolean - Whether to show horizontal lines (except X axis)
-      scaleShowHorizontalLines: true,
-      //Boolean - Whether to show vertical lines (except Y axis)
-      scaleShowVerticalLines: true,
-      //Boolean - If there is a stroke on each bar
-      barShowStroke: true,
-      //Number - Pixel width of the bar stroke
-      barStrokeWidth: 2,
-      //Number - Spacing between each of the X value sets
-      barValueSpacing: 5,
-      //Number - Spacing between data sets within X values
-      barDatasetSpacing: 1,
-      //String - A legend template
-     {% comment %}
-       
-     legendTemplate: '<ul class="<%=name.toLowerCase()%>-legend"><% for (var i=0; i<datasets.length; i++){%><li><span style="background-color:<%=datasets[i].fillColor%>"></span><%if(datasets[i].label){%><%=datasets[i].label%><%}%></li><%}%></ul>', //! Take note*/
-     
-     {% endcomment %}
-      //Boolean - whether to make the chart responsive
-      responsive: true,
-      maintainAspectRatio: true
-    }
-
-    barChartOptions.datasetFill = false
-    var myChart = barChart.HorizontalBar(barChartData, barChartOptions)
-    //document.getElementById('legend_'+rowid).innerHTML = myChart.generateLegend();
+$(function(){
+  var c = $("#{{ key|slugify }}").get(0);
+  if (!c) return;
+  var ch = new Chart(c.getContext("2d"));
+  ch.HorizontalBar({
+    labels: {{ value.candidates|safe }},
+    datasets: [{
+      label: "Votes",
+      fillColor: "rgba(0, 71, 171, .85)",
+      strokeColor: "rgba(0, 71, 171, 1)",
+      data: {{ value.votes|safe }}
+    }]
+  }, {
+    responsive: true,
+    maintainAspectRatio: true,
+    scaleBeginAtZero: true
   });
+});
 </script>
 {% endfor %}
-
 {% endblock custom_js %}

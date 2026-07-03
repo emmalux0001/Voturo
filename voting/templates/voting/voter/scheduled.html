@@ -1,0 +1,30 @@
+{% extends 'root.html' %}
+
+{% block body_class %}voter-flow-page{% endblock body_class %}
+{% block page_header %}{% endblock page_header %}
+
+{% block content %}
+<section class="content">
+  {% include 'voting/voter/_hero.html' with subtitle='Voting access is controlled by the election schedule.' %}
+
+  <div class="row">
+    <div class="col-md-8 col-md-offset-2">
+      <div class="box election-window-card">
+        <div class="box-body text-center">
+          <span class="status-pill status-{{ schedule.status_label|lower }}">{{ schedule.status_label }}</span>
+          {% if schedule.status_label == "Scheduled" %}
+            <h3>Voting has not started yet.</h3>
+            <p class="text-muted">The ballot opens on {{ schedule.start_at|date:"M d, Y H:i" }}.</p>
+          {% elif schedule.status_label == "Closed" %}
+            <h3>Voting has ended.</h3>
+            <p class="text-muted">The ballot closed on {{ schedule.end_at|date:"M d, Y H:i" }}.</p>
+          {% else %}
+            <h3>Voting is currently unavailable.</h3>
+            <p class="text-muted">Please contact the election administrator.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

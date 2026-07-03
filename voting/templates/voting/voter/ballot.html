@@ -1,36 +1,35 @@
 {% extends 'root.html' %}
+
+{% block body_class %}ballot-page{% endblock body_class %}
+{% block page_header %}{% endblock page_header %}
 {% block content %}
 <section class="content">
-  {% load static %}
+  <div class="container-fluid">
+    {% include 'voting/voter/_hero.html' with subtitle='Please complete your choices across all active sections below.' %}
 
-  <div class="text-center">
-    <img src="{% static 'images/logo.png' %}"
-         style="height:100px;margin-bottom:10px;">
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1 col-lg-8 col-lg-offset-2">
 
-    <h1 class="page-header text-center title">
-        <b>{{ TITLE }}</b>
-    </h1>
-  </div>
-<div class="row">
-<div class="col-sm-10 col-sm-offset-1">
+        <div class="alert alert-danger alert-dismissible voturo-alert" id="alert">
+          <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+          <span class="message"></span>
+        </div>
 
-<div class="alert alert-danger alert-dismissible" id="alert" style="display:none;">
-<button type="button" class="close" data-dismiss="alert"
-aria-hidden="true">&times;</button>
-<span class="message"></span>
-</div>
+        <form method="POST" id="ballotForm" action="{% url 'submit_ballot' %}">
+          {% csrf_token %}
+          {{ ballot|safe }}
 
+          <div class="ballot-sticky-actions text-center">
+            <button type="button" class="btn btn-default btn-lg btn-flat ballot-action-button" id="preview">
+              <i class="fa fa-file-text"></i> Review Choice
+            </button>
+            <button type="submit" class="btn btn-success btn-lg btn-flat ballot-action-button" name="submit_vote">
+              <i class="fa fa-check-square-o"></i> Cast Ballot
+            </button>
+          </div>
+        </form>
 
-<form method="POST" id="ballotForm" action="{% url 'submit_ballot' %}">
-  {% csrf_token %}
-  {{ ballot|safe }}
-  <div class="text-center">
-    <button type="button" class="btn btn-success btn-flat" id="preview"><i
-            class="fa fa-file-text"></i> Preview</button>
-    <button type="submit" class="btn btn-primary btn-flat" name="submit_vote"><i
-            class="fa fa-check-square-o"></i> Submit</button>
-</div>
-</form>
+      </div>
     </div>
   </div>
 </section>
@@ -44,10 +43,28 @@ aria-hidden="true">&times;</button>
           radioClass: 'iradio_flat-green'
       });
 
+      $(document).on('click', '.candidate-selection-card', function(e) {
+          if (!$(e.target).is('input, button, i')) {
+              var input = $(this).find('input');
+              input.iCheck('toggle');
+          }
+      });
+
+      $('input').on('ifChanged', function() {
+          $('.candidate-selection-card').each(function() {
+              if ($(this).find('input').prop('checked')) {
+                  $(this).addClass('selected-card-state');
+              } else {
+                  $(this).removeClass('selected-card-state');
+              }
+          });
+      });
+
       $(document).on('click', '.reset', function(e) {
           e.preventDefault();
           var desc = $(this).data('desc');
           $('.' + desc).iCheck('uncheck');
+          $('.' + desc).closest('.candidate-selection-card').removeClass('selected-card-state');
       });
 
       $(document).on('click', '.platform', function(e) {
@@ -62,9 +79,8 @@ aria-hidden="true">&times;</button>
       $('#preview').click(function(e) {
           e.preventDefault();
           var form = $('#ballotForm').serialize();
-          console.log(form);
           if (form.search("&") < 0 || form == '') {
-              toastr.error('You must vote at least one candidate', "Preview Error");
+              toastr.error('You must vote for at least one candidate', "Preview Error");
           } else {
               $.ajax({
                   type: 'POST',
@@ -78,7 +94,7 @@ aria-hidden="true">&times;</button>
                           for (i in messages) {
                               errmsg += messages[i];
                           }
-                          toastr.error(errmsg, "Preview Error")
+                          toastr.error(errmsg, "Preview Error");
                       } else {
                           $('#preview_modal').modal('show');
                           $('#preview_body').html(response.list);
@@ -86,48 +102,43 @@ aria-hidden="true">&times;</button>
                   }
               });
           }
-
       });
-
   });
 </script>
-
 {% endblock custom_js %}
 
 {% block modal %}
-
-<div class="modal fade" id="bio">
-  <div class="modal-dialog">
+<div class="modal fade" id="bio" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
       <div class="modal-content">
           <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span></button>
-            <h4 class="modal-title"><b><span class="candidate"></b></h4>
+            <h4 class="modal-title"><b>Candidate Profile: <span class="candidate"></span></b></h4>
           </div>
           <div class="modal-body">
-            <p id="plat_view"></p>
+            <p id="plat_view" class="candidate-platform-copy"></p>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-default btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+            <button type="button" class="btn btn-default btn-flat" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
           </div>
       </div>
   </div>
 </div>
 
-<!-- Preview -->
-<div class="modal fade" id="preview_modal">
-  <div class="modal-dialog">
+<div class="modal fade" id="preview_modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
       <div class="modal-content">
-          <div class="modal-header">
+          <div class="modal-header modal-header-subtle">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span></button>
-            <h4 class="modal-title">Vote Preview</h4>
+            <h4 class="modal-title"><b>Review Your Selections</b></h4>
           </div>
           <div class="modal-body">
             <div id="preview_body"></div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-default btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+            <button type="button" class="btn btn-primary btn-flat btn-block" data-dismiss="modal">Confirm & Close Review</button>
           </div>
       </div>
   </div>

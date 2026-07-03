@@ -1,0 +1,72 @@
+{% extends 'root.html' %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="box schedule-box">
+        <div class="box-header with-border">
+          <h3 class="box-title"><b>Voting Window</b></h3>
+        </div>
+        <form method="POST" action="{% url 'election_schedule' %}">
+          {% csrf_token %}
+          <div class="box-body">
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <label class="schedule-switch">
+              {{ form.is_active }}
+              <span>
+                <strong>Enable scheduled voting</strong>
+                <small>When enabled, voters can only access the ballot between the start and end date/time.</small>
+              </span>
+            </label>
+
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="{{ form.start_at.id_for_label }}">Start date/time</label>
+                  {{ form.start_at }}
+                  <span class="text-danger">{{ form.start_at.errors }}</span>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="{{ form.end_at.id_for_label }}">End date/time</label>
+                  {{ form.end_at }}
+                  <span class="text-danger">{{ form.end_at.errors }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="box-footer">
+            <button type="submit" class="btn btn-primary btn-flat"><i class="fa fa-save"></i> Save Schedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="box schedule-status-card">
+        <div class="box-header with-border">
+          <h3 class="box-title"><b>Current Status</b></h3>
+        </div>
+        <div class="box-body">
+          <span class="status-pill status-{{ schedule.status_label|lower }}">{{ schedule.status_label }}</span>
+          {% if schedule.is_configured %}
+            <dl class="schedule-summary">
+              <dt>Starts</dt>
+              <dd>{{ schedule.start_at|date:"M d, Y H:i" }}</dd>
+              <dt>Ends</dt>
+              <dd>{{ schedule.end_at|date:"M d, Y H:i" }}</dd>
+            </dl>
+          {% else %}
+            <p class="text-muted">Scheduling is off, so the election is open under the existing workflow.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}
